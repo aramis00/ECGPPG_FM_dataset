@@ -4,7 +4,7 @@ HuBERT-ECG,"[Wav2Vec 2.0-style CNN + Transformer] + masked prediction of quantiz
 DeepECG,[CNN + Transformer (WCR)] + masked lead modeling + dual contrastive learning (SimCLR-style local + CMSC-style global) + random lead masking
 ECG-FM,[CNN + Transformer (WCR)] + masked lead modeling + dual contrastive learning (SimCLR-style local + CMSC-style global) + random lead masking
 HeartLang,[ST-ECGFormer Transformer] + heartbeat tokenization (QRS-based) + discrete ECG vocabulary (EMA-vector quantization) + masked token prediction (MLM)
-CPC,[4-layer CNN encoder + 4-layer S4 (Structured State Space Model)] + Contrastive Predictive Coding (CPC) predicting future latent representations (14 steps ahead via InfoNCE loss)
+ECG-CPC,[4-layer CNN encoder + 4-layer S4 (Structured State Space Model)] + Contrastive Predictive Coding (ECG-CPC) predicting future latent representations (14 steps ahead via InfoNCE loss)
 ESI,[1D ConvNext v2 + Clinical Text Encoder (BioLinkBERT)] + RAG based LLM-generated expert prompts + dual contrastive loss
 MERL,[1D-ResNet18+ Clinical Text Encoder (Med-CPT)] + Multi-modal contrastive pretraining + clinical knowledge enhanced prompting at test time
 MELP,[Wav2Vec 2.0 + Transformer Encoder (Med-CPT) + GPT-style Text Decoder] + Multi-scale cross-modal supervision (Token + Beat + Rhythm levels) + Cardiology-specific language model pretraining
