@@ -23,7 +23,7 @@ This script provides a unified framework to:
 |-------|--------------|-------|------------|-------------|
 | **ECG-JEPA** | ViT with structured cross-lead attention | 8 leads × 2500 @ 250Hz | 768 | 2D patch grid (50×50), row+column attention mask |
 | **HeartLang** | ViT with QRS tokenization | 256 tokens × 96 | 768 | Pre-tokenized heartbeats, 12 layers |
-| **CPC** | Conv1D encoder + 4 S4 layers | 12 leads × 2400 @ 240Hz | 512 | SSL with Contrastive Predictive Coding |
+| **ECG-CPC** | Conv1D encoder + 4 S4 layers | 12 leads × 2400 @ 240Hz | 512 | SSL with Contrastive Predictive Coding |
 | **S4 (supervised)** | State Space Model (S4D) | 12 leads × 250 @ 100Hz | 512 | 4-layer S4D diagonal SSM |
 | **HuBERT-ECG** | HuBERT adapted for ECG | 12 leads × 2500 @ 500Hz | 768 | 5x decimation, flatten to 6000 samples |
 | **ECG-FM** | Wav2Vec2 | 12 leads × 5000 @ 500Hz | 768 | 12-layer transformer, 4-layer CNN frontend |
@@ -114,7 +114,7 @@ Projected time to fine-tune on 100,000 samples for 10 epochs, based on per-sampl
 | KED | 7.9M | 1.2 | 13.4 | 2388 | 32 | 1.7 | 584 | 0.5 | 0.5 GB | 1.1 GB |
 | MERL (ViT-Tiny) | 5.5M | 0.7 | 6.8 | 4678 | 32 | 0.9 | 1097 | 0.3 | 0.4 GB | 1.0 GB |
 | MERL (ResNet18) | 3.8M | 3.5 | 3.3 | 9616 | 32 | 0.5 | 1938 | 0.1 | 0.5 GB | 1.3 GB |
-| CPC | 3.0M | 7.0 | 22.1 | 1447 | 32 | 3.0 | 336 | 0.8 | 0.9 GB | 4.1 GB |
+| ECG-CPC | 3.0M | 7.0 | 22.1 | 1447 | 32 | 3.0 | 336 | 0.8 | 0.9 GB | 4.1 GB |
 | S4 (supervised) | 2.2M | 1.1 | 5.1 | 6256 | 32 | 0.5 | 1899 | 0.1 | 0.6 GB | 1.1 GB |
 
 #### Single-Lead ECG & PPG Models
@@ -148,7 +148,7 @@ Projected time to fine-tune on 100,000 samples for 10 epochs, based on per-sampl
 | KED | 7.9M | 1.2 | 20.4 | 1571 | 32 | 2.4 | 417 | 0.7 |
 | MERL (ViT-Tiny) | 5.5M | 0.7 | 18.5 | 1727 | 32 | 2.0 | 512 | 0.5 |
 | MERL (ResNet18) | 3.8M | 3.5 | 37.1 | 863 | 32 | 4.3 | 232 | 1.2 |
-| CPC | 3.0M | 7.0 | 123.0 | 260 | 32 | 12.0 | 84 | 3.3 |
+| ECG-CPC | 3.0M | 7.0 | 123.0 | 260 | 32 | 12.0 | 84 | 3.3 |
 | S4 (supervised) | 2.2M | 1.1 | 24.5 | 1309 | 32 | 2.2 | 455 | 0.6 |
 
 #### Single-Lead ECG & PPG Models
@@ -182,7 +182,7 @@ Projected time to fine-tune on 100,000 samples for 10 epochs, based on per-sampl
 | KED | 7.9M | 1.2 | 122.0 | 65.6 | 48.9 | 20.4 | 13.6 |
 | MERL (ViT-Tiny) | 5.5M | 0.7 | 97.5 | 82.1 | 63.3 | 15.8 | 17.6 |
 | MERL (ResNet18) | 3.8M | 3.5 | 159.9 | 50.0 | 74.9 | 13.4 | 20.8 |
-| CPC | 3.0M | 7.0 | 842.6 | 9.5 | 270.6 | 3.7 | 75.2 |
+| ECG-CPC | 3.0M | 7.0 | 842.6 | 9.5 | 270.6 | 3.7 | 75.2 |
 | S4 (supervised) | 2.2M | 1.1 | 151.9 | 52.7 | 100.1 | 10.0 | 27.8 |
 
 #### Single-Lead ECG & PPG Models
@@ -216,7 +216,7 @@ Projected time to fine-tune on 100,000 samples for 10 epochs, based on per-sampl
 | KED | 7.9M | xResNet101 | 65.6 | 2388 | 1571 | 36× | 24× |
 | MERL (ViT-Tiny) | 5.5M | ViT-Tiny | 82.1 | 4678 | 1727 | 57× | 21× |
 | MERL (ResNet18) | 3.8M | ResNet18 | 50.0 | 9616 | 863 | 192× | 17× |
-| CPC | 3.0M | Conv+4×S4 | 9.5 | 1447 | 260 | 152× | 27× |
+| ECG-CPC | 3.0M | Conv+4×S4 | 9.5 | 1447 | 260 | 152× | 27× |
 | S4 (supervised) | 2.2M | S4D | 52.7 | 6256 | 1309 | 119× | 25× |
 
 #### Single-Lead ECG & PPG Models
@@ -242,22 +242,27 @@ Projected time to fine-tune on 100,000 samples for 10 epochs, based on per-sampl
    - ESI (5000 samples × 1024 wide ConvNeXtV2 channels) uses the most training memory in the suite (~16 GB on A100)
    - Wav2Vec2 models (ECG-FM, DeepECG, MELP) fit comfortably at batch=32 across A100 / T4 / CPU
 
-3. **Efficient architectures for deployment**
+3. **Inference throughput vs training throughput rank similarly — except when a model is memory-bounded**
+   - Training stores activations for backprop; inference does not. When VRAM forces a smaller training batch, the per-sample training cost looks worse than the inference cost would predict.
+   - After the April 2026 ECG-FM/DeepECG update, this affects only **ESI on T4** (training batch capped at 16 vs 32 elsewhere). All other models train at batch=32 on both A100 and T4, so their training and inference throughputs rank in the same order.
+   - For model-selection use cases, **fine-tuning time (FT Time)** is the most directly actionable metric; for deployment use cases (high-volume EHR backfill, population screening, wearables), **inference throughput** is the binding metric.
+
+4. **Efficient architectures for deployment**
    - **Fastest inference (A100)**: MERL (ResNet18) (9,616/s), S4 (supervised) (6,256/s)
    - **Best params/performance**: MERL (ViT-Tiny) (5.5M params, 1097 train/s)
    - **Lowest memory**: ECG-PT / PPG-PT (0.4M params, 1.0 GB)
 
-4. **Standard attention beats custom patterns in wall-clock time**
+5. **Standard attention beats custom patterns in wall-clock time**
    - ST-MEM (85.2M, 65.5 GFLOPs) is faster than ECG-JEPA (85.4M, 45.4 GFLOPs) despite higher FLOPs
    - Standard `nn.TransformerEncoder` benefits from highly optimized CUDA kernels
    - Custom structured attention (row+column masks) adds overhead not reflected in FLOPs
 
-5. **T4 vs A100 performance gap**
+6. **T4 vs A100 performance gap**
    - Transformer models: 5-8× slower on T4
    - CNN models: 3-5× slower on T4
    - Models requiring batch reduction: 10-50× slower
 
-6. **PulsePPG has high FLOPs due to long sequences**
+7. **PulsePPG has high FLOPs due to long sequences**
    - Despite being a ResNet1D, PulsePPG processes 12,000 samples (240s @ 50Hz)
    - This results in 55.5 GFLOPs, comparable to transformer models
 

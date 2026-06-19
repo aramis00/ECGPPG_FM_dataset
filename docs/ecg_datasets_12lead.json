@@ -1,6 +1,6 @@
 [
   {
-    "Dataset": "HEED",
+    "Dataset": "HEEDB",
     "Record": "11.7 M",
     "Patient (n)": "2.1 M",
     "Year": "1980s ~ ongoing",
@@ -18,11 +18,12 @@
     "citation": "{RN66,\n   author = {Koscova, Zuzana and Li, Qiao and Robichaux, Chad and Moura Junior, Valdery and Ghanta, Manohar and Gupta, Aditya and Rosand, Jonathan and Aguirre, Aaron and Hong, Shenda and Albert, David E},\n   title = {The Harvard-Emory ECG Database},\n   journal = {medRxiv},\n   pages = {2024.09. 27.24314503},\n   DOI = {10.1101/2024.09.27.24314503},\n   url = {https://doi.org/10.1101/2024.09.27.24314503},\n   year = {2024},\n   type = {Journal Article}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 11700000,
-    "patients_numeric": 2100000
+    "patients_numeric": 2100000,
+    "Dataset_full_name": "Harvard-Emory ECG Database"
   },
   {
     "Dataset": "CODE",
-    "Record": "2.3 M\u00a0(346 K CODE-15%) ",
+    "Record": "2.3 M (346 K CODE-15%) ",
     "Patient (n)": "1.7 M(234 K CODE-15%)",
     "Year": "2010-2016",
     "site": "multi",
@@ -39,7 +40,8 @@
     "citation": "{RN67,\n   author = {Ribeiro, A. H. and Ribeiro, M. H. and Paixao, G. M. M. and Oliveira, D. M. and Gomes, P. R. and Canazart, J. A. and Ferreira, M. P. S. and Andersson, C. R. and Macfarlane, P. W. and Meira, W., Jr. and Schon, T. B. and Ribeiro, A. L. P.},\n   title = {Automatic diagnosis of the 12-lead ECG using a deep neural network},\n   journal = {Nat Commun},\n   volume = {11},\n   number = {1},\n   pages = {1760},\n   keywords = {Adolescent\nAdult\nAged\nAged, 80 and over\nAtrial Fibrillation/*diagnosis/physiopathology\nCardiology/*methods\n*Deep Learning\n*Electrocardiography\nHumans\nMiddle Aged\n*Neural Networks, Computer\nReproducibility of Results\nSensitivity and Specificity\nYoung Adult},\n   ISSN = {2041-1723 (Electronic)\n2041-1723 (Linking)},\n   DOI = {10.1038/s41467-020-15432-4},\n   url = {https://doi.org/10.1038/s41467-020-15432-4},\n   year = {2020},\n   type = {Journal Article}\n}\n",
     "related_dataset": "CODE-15%",
     "records_numeric": 2300000,
-    "patients_numeric": 1700000
+    "patients_numeric": 1700000,
+    "Dataset_full_name": "Clinical outcomes in digital electrocardiography"
   },
   {
     "Dataset": "MIMIC-IV ECG",
@@ -60,12 +62,13 @@
     "citation": "{RN70,\n   author = {Gow, Brian and Pollard, Tom and Nathanson, Larry A and Johnson, Alistair and Moody, Benjamin and Fernandes, Chrystinne and Greenbaum, Nathaniel and Waks, Jonathan W and Eslami, Parastou and Carbonati, Tanner},\n   title = {Mimic-iv-ecg: Diagnostic electrocardiogram matched subset},\n   DOI = {10.13026/4nqg-sb35},\n   url = {https://doi.org/10.13026/4nqg-sb35},\n   year = {2023},\n   type = {Dataset}\n}\n",
     "related_dataset": "MIMIC-IV-ECG-Ext-ICD(https://physionet.org/content/mimic-iv-ecg-ext-icd-labels/1.0.1/), Diagnostic labels for MIMIC-IV-ECG; MEETI, Multimodal Description of MIMIC-IV-ECG with ECG Signals, Images, Feature Values and Diagnostic Texts; Symile-MIMIC(https://physionet.org/content/symile-mimic/1.0.0/), a multimodal clinical dataset of chest X-rays, electrocardiograms, and blood labs from MIMIC-IV; MIMIC-IV-Ext-MDS-ED (https://physionet.org/content/multimodal-emergency-benchmark/1.0.0/), Multimodal Decision Support in the Emergency Department - a Benchmark Dataset for Diagnoses and Deterioration Prediction in Emergency Medicine, MIMIC-IV-Ext Cardiac Disease (https://physionet.org/content/mimic-iv-ext-cardiac-disease/1.0.0/) - image, lab, culture, electrocardiogram report from cardiac disease patients",
     "records_numeric": 800000,
-    "patients_numeric": 161000
+    "patients_numeric": 161000,
+    "Dataset_full_name": "Medical Information Mart for Intensive Care"
   },
   {
-    "Dataset": "SNUH LYDUS  167K",
-    "Record": "167 K/, 50K",
-    "Patient (n)": "167 K/ 50K",
+    "Dataset": "SNUH LYDUS",
+    "Record": "160 K/, 50K",
+    "Patient (n)": "160 K/ 50K",
     "Year": "2010-2020",
     "site": 1,
     "Country": "South Korea",
@@ -77,11 +80,12 @@
     "ECG label": "ECG Dx (text, machine generated,  expert reviewed), measurement (ventricular rate, atrial rate, qrs duration, pr/qt intervals, p/r/t axes)",
     "Data type": "npz",
     "Access": "R (50K, O)",
-    "dataset_link": "https://khdp.net/database/data-search-detail/402/LYDUS-SNUH-ECG-160K/1.0.0",
+    "dataset_link": "https://khdp.net/database/data-search-detail/LYDUS-SNUH-ECG-160K",
     "citation": "{RN71,\n   author = {SNUH},\n   title = {SNUH LYDUS ECG 160K},\n   publisher = {Korea Health Data Platform},\n   url = {https://khdp.net/database/data-search-detail/402/LYDUS-SNUH-ECG-160K/1.0.0},\n   year = {2025},\n   type = {Dataset}\n}\n",
-    "related_dataset": "SNUH LYDUS  50K",
-    "records_numeric": 167000,
-    "patients_numeric": 167000
+    "related_dataset": "SNUH LYDUS 50K (https://khdp.net/database/data-search-detail/LYDUS-SNUH-ECG-50K)",
+    "records_numeric": 160000,
+    "patients_numeric": 160000,
+    "Dataset_full_name": "Seoul National University Hospital LYDUS"
   },
   {
     "Dataset": "IKEM",
@@ -99,10 +103,11 @@
     "Data type": "hdf5",
     "Access": "O",
     "dataset_link": "https://doi.org/10.5281/zenodo.8393007",
-    "citation": "{RN73,\n   author = {Sej\u00e1k, Michal and Sido, Jakub and \u017dahour, David},\n   title = {IKEM dataset v1.0.0},\n   DOI = {10.5281/zenodo.8393007},\n   url = {https://doi.org/10.5281/zenodo.8393007},\n   year = {2023},\n   type = {Dataset}\n}\n",
+    "citation": "{RN73,\n   author = {Seják, Michal and Sido, Jakub and Žahour, David},\n   title = {IKEM dataset v1.0.0},\n   DOI = {10.5281/zenodo.8393007},\n   url = {https://doi.org/10.5281/zenodo.8393007},\n   year = {2023},\n   type = {Dataset}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 98100,
-    "patients_numeric": 30300
+    "patients_numeric": 30300,
+    "Dataset_full_name": "Institut klinické a experimentální medicíny"
   },
   {
     "Dataset": "UK Biobank",
@@ -144,7 +149,8 @@
     "citation": "{RN75,\n   author = {Zheng, Jianwei and Guo, Hangyuan and Chu, Huimin},\n   title = {A large scale 12-lead electrocardiogram database for arrhythmia study},\n   month = {2022},\n   DOI = {10.13026/WGEX-ER52},\n   url = {https://doi.org/10.13026/wgex-er52},\n   year = {2022},\n   type = {Dataset}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 45200,
-    "patients_numeric": 45200
+    "patients_numeric": 45200,
+    "Dataset_full_name": "Chapman-Shaoxing and Ningbo"
   },
   {
     "Dataset": "SPH",
@@ -165,7 +171,8 @@
     "citation": "{RN76,\n   author = {Liu, Hui and Wang, Yinglong and Chen, Da and Zhang, Xiyu and Li, Huijie and Bian, Lipan and Shu, Minglei and Chen, Dan},\n   title = {A large-scale multi-label 12-lead electrocardiogram database with standardized diagnostic statements},\n   month = {2022/5/25},\n   DOI = {10.6084/M9.FIGSHARE.C.5779802.V1},\n   url = {https://doi.org/10.6084/m9.figshare.c.5779802.v1},\n   year = {2022},\n   type = {Dataset}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 25800,
-    "patients_numeric": 25700
+    "patients_numeric": 25700,
+    "Dataset_full_name": "Shandong Provincial Hospital"
   },
   {
     "Dataset": "PTB-XL",
@@ -186,7 +193,8 @@
     "citation": "{RN77,\n   author = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter and Kreiseler, Dieter and Lunze, Fatima I. and Samek, Wojciech and Schaeffter, Tobias},\n   title = {PTB-XL, a large publicly available electrocardiography dataset},\n   journal = {Sci. Data},\n   volume = {7},\n   number = {1},\n   pages = {154},\n   ISSN = {2052-4463},\n   DOI = {10.1038/s41597-020-0495-6},\n   url = {http://doi.org/10.1038/s41597-020-0495-6},\n   year = {2020},\n   type = {Journal Article}\n}\n",
     "related_dataset": "PTB-XL+ - ECG feature dataset (12SL, SNOMED) of PTB-XL",
     "records_numeric": 21800,
-    "patients_numeric": 18900
+    "patients_numeric": 18900,
+    "Dataset_full_name": "Physikalisch-Technische Bundesanstalt XL"
   },
   {
     "Dataset": "ZZU pECG",
@@ -207,10 +215,11 @@
     "citation": "{RN79,\n   author = {Tan, Jian and Fan, Haoyi and Luo, Jiawei and Zhou, Yanjie and Wang, Ning and Wang, Xizheng and Liu, Guizhi and Liu, Chengyu and Wang, Zongmin},\n   title = {A pediatric ECG database with disease diagnosis covering 11643 children},\n   journal = {Scientific Data},\n   volume = {12},\n   number = {1},\n   pages = {867},\n   ISSN = {2052-4463},\n   url = {https://doi.org/10.1038/s41597-025-05225-z},\n   year = {2025},\n   type = {Journal Article}\n}",
     "related_dataset": NaN,
     "records_numeric": 14200,
-    "patients_numeric": 11600
+    "patients_numeric": 11600,
+    "Dataset_full_name": "Zhengzhou University pediatric ECG"
   },
   {
-    "Dataset": "Georgia*",
+    "Dataset": "Georgia",
     "Record": "10.3 K",
     "Patient (n)": "10.2 K",
     "Year": NaN,
@@ -239,7 +248,7 @@
     "Country": "China",
     "Setting ": "hospital diagnostic ECG",
     "Sample rate (Hz)": 500,
-    "Time (sec)": "6\u201360",
+    "Time (sec)": "6–60",
     "No. of leads ": 12,
     "Demographic/ clinical data": "Age, gender, diagnosis,",
     "ECG label": "SNOMED CT std. ",
@@ -249,7 +258,8 @@
     "citation": "{RN80,\n   author = {Perez Alday, Erick Andres and Gu, Annie and Shah, Amit and Liu, Chengyu and Sharma, Ashish and Seyedi, Salman and Bahrami Rad, Ali and Reyna, Matthew and Clifford, Gari},\n   title = {Classification of 12-lead ECGs: The PhysioNet/Computing in Cardiology Challenge 2020},\n   month = {2022},\n   DOI = {10.13026/DVYD-KD57},\n   url = {https://doi.org/10.13026/dvyd-kd57},\n   year = {2022},\n   type = {Dataset}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 10300,
-    "patients_numeric": 9500
+    "patients_numeric": 9500,
+    "Dataset_full_name": "China Physiological Signal Challenge 2018"
   },
   {
     "Dataset": "SaMi-Trop",
@@ -270,7 +280,8 @@
     "citation": "{RN81,\n   author = {Cardoso, C. S. and Sabino, E. C. and Oliveira, C. D. and de Oliveira, L. C. and Ferreira, A. M. and Cunha-Neto, E. and Bierrenbach, A. L. and Ferreira, J. E. and Haikal, D. S. and Reingold, A. L. and Ribeiro, A. L.},\n   title = {Longitudinal study of patients with chronic Chagas cardiomyopathy in Brazil (SaMi-Trop project): a cohort profile},\n   journal = {BMJ Open},\n   volume = {6},\n   number = {5},\n   pages = {e011181},\n   keywords = {Aged\nBiomarkers/blood\nBrazil/epidemiology\nChagas Cardiomyopathy/blood/drug therapy/*epidemiology/physiopathology\nChronic Disease/drug therapy/*epidemiology\nDisease Progression\nFemale\nFollow-Up Studies\nHeart Failure/*epidemiology/physiopathology/prevention & control\nHumans\nImmunosuppressive Agents/*therapeutic use\nLongitudinal Studies\nMale\nMiddle Aged\nNatriuretic Peptide, Brain/*blood\nNitroimidazoles/*therapeutic use\nPeptide Fragments/*blood\nPopulation Surveillance\nPredictive Value of Tests\nPrognosis\nProspective Studies\nQuality of Life\nSocioeconomic Factors\nBiomarkers\nChemical pathology\nChagas disease\nCohort Studies},\n   ISSN = {2044-6055 (Electronic)\n2044-6055 (Linking)},\n   DOI = {10.1136/bmjopen-2016-011181},\n   url = {https://doi.org/10.1136/bmjopen-2016-011181},\n   year = {2016},\n   type = {Journal Article}\n}\n",
     "related_dataset": NaN,
     "records_numeric": 2000,
-    "patients_numeric": 1600
+    "patients_numeric": 1600,
+    "Dataset_full_name": "São Paulo-Minas Gerais Tropical Medicine Research Center"
   },
   {
     "Dataset": "Pre-/Post-STEMI ECG Database, University of Michigan",

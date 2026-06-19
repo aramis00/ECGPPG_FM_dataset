@@ -56,12 +56,12 @@ large_datasets = datasets_12lead[datasets_12lead['records_numeric'] > 100000]
 | <a href="https://doi.org/10.1093/eurheartj/ehaf1119" target="_blank">DeepECG</a> | 2025 | CNN+Transformer | CL | MIMIC-IV-ECG, Code-15, MHI-ds* | 1.9M | <a href="https://github.com/HeartWise-AI/DeepECG_Docker" target="_blank">Code</a> | <a href="https://huggingface.co/heartwise/SSL_Pretrained_model/tree/main" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.1093/jamiaopen/ooaf122" target="_blank">ECG-FM</a> | 2025 | CNN+Transformer | CL | CPSC, CPSC-Extra, PTB-XL, Georgia, CS... | 870K | <a href="https://github.com/bowang-lab/ECG-FM/" target="_blank">Code</a> | <a href="https://huggingface.co/wanglab/ecg-fm" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.48550/arXiv.2502.10707" target="_blank">HeartLang</a> | 2025 | Transformer | M/R/G | MIMIC-IV-ECG | 800K | <a href="https://github.com/PKUDigitalHealth/HeartLang" target="_blank">Code</a> | <a href="https://huggingface.co/PKUDigitalHealth/HeartLang/" target="_blank">Weights</a> |
-| <a href="https://doi.org/10.48550/arXiv.2509.25095" target="_blank">CPC</a> | 2025 | CNN+SSM | CL | HEED | 10.7M | <a href="https://github.com/AI4HealthUOL/ecg-fm-benchmarking" target="_blank">Code</a> | <a href="https://figshare.com/articles/dataset/ECG-CPC_Checkpoint_zip/30192604?file=58173919" target="_blank">Weights</a> |
+| <a href="https://doi.org/10.48550/arXiv.2509.25095" target="_blank">ECG-CPC</a> | 2025 | CNN+SSM | CL | HEEDB | 10.7M | <a href="https://github.com/AI4HealthUOL/ecg-fm-benchmarking" target="_blank">Code</a> | <a href="https://figshare.com/articles/dataset/ECG-CPC_Checkpoint_zip/30192604?file=58173919" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.48550/arXiv.2405.19366" target="_blank">ESI</a> | 2024 | CNN (Text: Transformer) | CL+M/R/G | PTB-XL, CSN, MIMIC-IV-ECG | 660K | <a href="https://github.com/comp-well-org/ESI" target="_blank">Code</a> | <a href="https://drive.google.com/drive/folders/1I3ECWBEm-Yxhzl1xgx5JE-tEhDRDtN0o" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.48550/arXiv.2403.06659" target="_blank">MERL</a> | 2024 | CNN (Text: Transformer) | CL | MIMIC-IV-ECG | 771K | <a href="https://github.com/cheliu-computation/MERL-ICML2024" target="_blank">Code</a> | <a href="https://drive.google.com/drive/folders/13wb4DppUciMn-Y_qC2JRWTbZdz3xX0w2" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.48550/arXiv.2506.21803" target="_blank">MELP</a> | 2025 | CNN+Transformer (Text: Transformer) | CL+M/R/G | MIMIC-IV-ECG | 760K | <a href="https://github.com/HKU-MedAI/MELP" target="_blank">Code</a> | <a href="https://huggingface.co/fuyingw/MELP_Encoder" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.1016/j.xcrm.2024.101875" target="_blank">KED</a> | 2024 | CNN (Text: Transformer) | CL | MIMIC-IV-ECG | 800K | <a href="https://github.com/control-spiderman/ECGFM-KED/" target="_blank">Code</a> | <a href="https://zenodo.org/records/14881564" target="_blank">Weights</a> |
-| <a href="https://doi.org/10.1056/AIoa2401033" target="_blank">ECGFounder</a> | 2024 | CNN | SL (multilabel) | HEED | 10.7M | <a href="https://github.com/PKUDigitalHealth/ECGFounder" target="_blank">Code</a> | <a href="https://huggingface.co/PKUDigitalHealth/ECGFounder/tree/main" target="_blank">Weights</a> |
+| <a href="https://doi.org/10.1056/AIoa2401033" target="_blank">ECGFounder</a> | 2024 | CNN | SL (multilabel) | HEEDB | 10.7M | <a href="https://github.com/PKUDigitalHealth/ECGFounder" target="_blank">Code</a> | <a href="https://huggingface.co/PKUDigitalHealth/ECGFounder/tree/main" target="_blank">Weights</a> |
 | <a href="https://doi.org/10.48550/arXiv.2402.09450" target="_blank">ST-MEM</a> | 2024 | Transformer | M/R/G | CSN, Code-15 | 189K | <a href="https://github.com/vuno/ST-MEM" target="_blank">Code</a> | <a href="https://github.com/vuno/ST-MEM" target="_blank">Weights</a> |
 
 ### Single-Lead ECG Foundation Models
@@ -92,7 +92,7 @@ large_datasets = datasets_12lead[datasets_12lead['records_numeric'] > 100000]
 
 | Dataset | Records | Patients | Country | Setting | Access | Link |
 |---------|---------|----------|---------|---------|--------|------|
-| HEED | 11.7 M | 2.1 M | US | hospital diagnostic ECG | C | <a href="https://bdsp.io/content/heedb/4.0/" target="_blank">Link</a> |
+| HEEDB | 11.7 M | 2.1 M | US | hospital diagnostic ECG | C | <a href="https://bdsp.io/content/heedb/4.0/" target="_blank">Link</a> |
 | CODE | 2.3 M (346 K CODE-15%)  | 1.7 M(234 K CODE-15%) | Brazil | tele-health setting  | R (CODE 15%, O; CODE-test, O) | <a href="https://doi.org/10.17044/scilifelab.15169716" target="_blank">Link</a> |
 | MIMIC-IV ECG | 800 K | 161 K | US | hospital diagnostic ECG | C | <a href="https://doi.org/10.13026/b95v-ff39" target="_blank">Link</a> |
 | SNUH LYDUS  167K | 167 K/, 50K | 167 K/ 50K | South Korea | Hospital diagnostic ECG | R (50K, O) | <a href="https://khdp.net/database/data-search-detail/402/LYDUS-SNUH-ECG-160K/1.0.0" target="_blank">Link</a> |
@@ -179,7 +179,7 @@ See <a href="script/FM_computation/FM_computation.md" target="_blank">`script/FM
 - **LVEF** = Left Ventricular Ejection Fraction
 
 ### Datasets
-- **HEED** = Harvard-Emory ECG Database
+- **HEEDB** = Harvard-Emory ECG Database
 - **CODE** = Clinical Outcomes in Digital Electrocardiography
 - **MIMIC** = Medical Information Mart for Intensive Care
 - **PTB-XL** = Physikalisch-Technische Bundesanstalt ECG Database

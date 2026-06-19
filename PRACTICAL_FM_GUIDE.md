@@ -135,20 +135,20 @@ Choose based on your ECG format and task requirements:
 
 | Model | Best For | Pretrain Data | Feature Dim | Input (Hz × sec) |
 |-------|----------|---------------|-------------|------------------|
-| **ECGFounder** | General diagnosis | 10.7M ECGs (HEED) | 1024 | 500 × 10s |
+| **ECGFounder** | General diagnosis | 10.7M ECGs (HEEDB) | 1024 | 500 × 10s |
 | **HuBERT-ECG** | Broad diagnostic coverage | 9.1M ECGs (multi-source) | 768 | 500 × 5s |
 | **ST-MEM** | Spatio-temporal features | 189K ECGs | 768 | 250 × 9s |
 | **ECG-JEPA** | Latent-space prediction (JEPA) | 180K ECGs | 768 | 250 × 10s |
 | **MERL** | Fast inference | 771K ECGs (MIMIC-IV) | 512 | 500 × 10s |
 | **ECGFM-KED** | Knowledge-enhanced | 800K ECGs (MIMIC-IV) | 768 | 100 × 10s |
-| **CPC** | State-space modeling | 10.7M ECGs (HEED) | 512 | 240 × 10s |
+| **ECG-CPC** | State-space modeling | 10.7M ECGs (HEEDB) | 512 | 240 × 10s |
 | **ECG-FM** | Wav2Vec2-based | 870K ECGs | 768 | 500 × 10s |
 | **DeepECG-SSL** | Multi-source SSL | 1.9M ECGs (MIMIC-IV, Code-15, MHI*) | 768 | 250 × 10s |
 | **MELP** | Multi-scale ECG-text | 771K ECGs (MIMIC-IV) | 768 | 500 × 10s |
 | **ECG-ESI** | LLM-augmented ECG-text | 660K ECGs (PTB-XL, CSN, MIMIC-IV) | 1024 | 500 × 10s |
 | **HeartLang** | QRS-token (heartbeat-level) | 800K ECGs (MIMIC-IV) | 768 | 100 × 10s, tokenized |
 
-> *Input shapes reflect each model's original specification (what the released pretrained weights expect). Some benchmarking pipelines (e.g., `ecg-fm-benchmarking`) further truncate inputs for unified comparison; latency numbers cited elsewhere in this guide were measured at the original-spec lengths shown above.*
+> *Input shapes reflect each model's original specification (what the released pretrained weights expect). Some benchmarking pipelines (e.g., `ecg-fm-benchmarking`) shorten the per-forward-pass window and mean-pool predictions across non-overlapping segments at inference rather than truncating; the effective per-pass context still differs from the pretraining context for several models. Latency numbers cited elsewhere in this guide were measured at the original-spec lengths shown above. See §2.3 for a fuller discussion of how benchmark preprocessing choices interact with rankings.*
 
 #### For Single-Lead ECG
 
@@ -169,33 +169,47 @@ Choose based on your ECG format and task requirements:
 
 | Scenario | Recommended Model | Reason |
 |----------|-------------------|--------|
-| **Largest pretraining corpus** | ECGFounder, CPC | Both pretrained on 10.7M ECGs (HEED) |
+| **Largest pretraining corpus** | ECGFounder, ECG-CPC | Both pretrained on 10.7M ECGs (HEEDB) |
 | **Fastest inference** | MERL (ResNet) | Simple CNN, 9,616 samples/sec on A100 |
-| **Limited GPU memory** | MERL or CPC | Lower memory footprint |
+| **Limited GPU memory** | MERL or ECG-CPC | Lower memory footprint |
 | **Multimodal text-ECG learning** | MERL, MELP, ECGFM-KED, or ESI | ECG-text contrastive pretraining; supports zero-shot classification from text prompts |
-| **Open-source state-space architecture** | CPC | Open-source SSM model |
+| **Open-source state-space architecture** | ECG-CPC | Open-source SSM model |
 
 > *No single FM consistently outperforms others across all tasks and settings. Existing systematic benchmarks evaluate only a subset of available models, and methodological choices (e.g., unified preprocessing across heterogeneous models) may disadvantage models trained with model-specific input pipelines. Performance is task- and dataset-dependent — always validate on your own target endpoint.*
 
 ### 2.3 Interpreting Benchmark Rankings
 
-Published benchmarks of ECG FMs apply unified preprocessing pipelines and standardized input specifications across heterogeneous architectures. This standardization is necessary for fair comparison, but it disproportionately affects models whose original specifications do not match the unified pipeline. As a result, **benchmark rankings partly reflect each architecture's robustness to input-spec mismatch — not pretraining quality alone**.
+Published benchmarks of ECG FMs apply unified preprocessing pipelines and standardized input specifications across heterogeneous architectures. Standardization enables fair comparison, but the way each benchmark unifies inputs can interact with each model's pretraining specification, and rankings may partly reflect that interaction in addition to pretraining quality.
 
-Example: in the systematic 8-model benchmark from `ecg-fm-benchmarking`, the unified input fed to each encoder differs from the model's original specification as follows (per [`run.sh`](https://github.com/AI4HealthUOL/ecg-fm-benchmarking/blob/main/run.sh)):
+For [`ecg-fm-benchmarking`](https://github.com/AI4HealthUOL/ecg-fm-benchmarking) (paper v2: arXiv:2509.25095v2, 4 March 2026), we read the public source tree at commit `6367295` to characterize the pipeline as committed. The observations below describe **the public code as written**; the paper authors may have used internal versions or environment-specific overrides that differ from this commit, so each item below is presented as a possibility worth considering when interpreting rankings, not a definitive claim about how the published numbers were produced.
 
-| Model | Original input | Benchmark input | Mismatch |
+**Observations from the public pipeline:**
+
+1. *Per-forward-pass window is shorter than pretraining for several models.* `run.sh` sets `input-size 2.5` for ECG-CPC, ECGFounder, and MERL, vs. 10 s in pretraining. The runtime appears to chunk validation/test data into non-overlapping windows of `input_size` and mean-pool predictions per recording (`chunkify_valtest=True`, `stride_fraction_valtest=1.0` in `main_lite.py`), so the full recording is still covered at inference. The v2 paper's Discussion (§"Details matter") explicitly notes that *"using 2.5-second crops with test-time averaging outperforms the full 10 seconds inputs"* — i.e., the chunking is presented by the authors as an empirical improvement, not a handicap.
+
+2. *The runtime pipeline applies very little signal-level preprocessing.* The transforms in `main_lite.py` consist of an optional `Resample`, an optional dataset-level `Normalize` (gated by `--normalize`, which is not set in `run.sh` as committed), and `ToTensor`. The `Resample` block contains a conditional (`len(memmap_meta) == 0 and ...`) that — as written — appears to either skip resampling when meta is non-empty or raise `KeyError` when meta is empty; resampling in practice seems to happen at memmap-creation time inside the prep notebook. A `get_model_transforms` hook is checked with `hasattr`, but no model wrapper in the public code appears to define it. We did not find calls to bandpass, notch, NeuroKit `ecg_clean`, min-max scaling, or per-model z-score being invoked at runtime. If this reading is right, every FM as run from the public repo sees raw amplitude in physical units (mV) — i.e., the model-specific preprocessing listed in §4.1 (ECGFounder's notch + bandpass + z-score, HuBERT's FIR bandpass + `[-1, 1]` scaling, MERL's `[0,1] × 1000` min-max, KED's z-score at 100 Hz, MELP/DeepECG-SSL's NeuroKit cleaning, HeartLang's bandpass) is not visibly applied by the public pipeline.
+
+3. *The unified regime appears to coincide with ECG-CPC's pretraining specification.* ECG-CPC's pretraining config `code/conf/config_cpc_ecg_s4_heedb.yaml` sets `normalize: false`, `fs: 240`, `input_size: 10`. ECG-JEPA's reported preprocessing in §4.1 also reduces to raw amplitude. For these two models, the public pipeline as committed appears to match their pretraining regime; for ECGFounder, MERL, HuBERT, and KED there may be a pretraining-test distribution shift along amplitude (and for KED, also along spectrum).
+
+If the public pipeline is what was used for the published numbers, the consequences for interpretation are these:
+
+| Model | Input shape (original → as set in `run.sh`) | Per-pass length sensitivity (architectural) | Apparent match between pretraining preprocessing and public pipeline |
 |---|---|---|---|
-| **ECG-JEPA** | 250 Hz × 10s = 2500 | 250 Hz × 10s = 2500 | None ✓ |
-| **CPC** | 240 Hz × 10s = 2400 | 240 Hz × 2.5s = 600 | 4× truncation |
-| **ECGFounder** | 500 Hz × 10s = 5000 | 500 Hz × 2.5s = 1250 | 4× truncation |
-| **HuBERT-ECG** | 500 Hz × 5s → 5× decimated | 100 Hz × 5s = 500 | Shape ✓; preprocessing differences may remain |
-| **MERL** | 500 Hz × 10s = 5000 | 500 Hz × 2.5s = 1250 | 4× truncation |
-| **ST-MEM** | 250 Hz × 9s = 2250 | 250 Hz × 2.4s = 600 | 4× truncation; severe positional-embedding mismatch (8 patches vs 30 in pretraining) |
-| **ECGFM-KED** | 100 Hz × 10s = 1000 | 500 Hz × 10s = 5000 | 5× resolution upsample (high-frequency content unseen during pretraining) |
+| **ECG-JEPA** | 250 Hz × 10s = 2500 → 2500 | Patch ViT, but shape matched | Appears matched |
+| **ECG-CPC** | 240 Hz × 10s = 2400 → 240 Hz × 2.5s ×4 (mean-pooled) | Conv/SSM with pooling — length-agnostic | Appears matched (pretraining config sets `normalize: false`) |
+| **ECGFounder** | 500 Hz × 10s → 500 Hz × 2.5s ×4 (mean-pooled) | CNN with global pool — length-agnostic | Possible mismatch (notch + bandpass + z-score do not appear to be applied); CNN + BatchNorm may absorb amplitude shift during fine-tuning |
+| **MERL-ResNet** | 500 Hz × 10s → 500 Hz × 2.5s ×4 (mean-pooled) | ResNet18 — length-agnostic | Possible mismatch (min-max `[0,1] × 1000` does not appear to be applied) |
+| **HuBERT-ECG** | 500 Hz × 5s → 100 Hz × 5s = 500 | Conv positional embedding — length-agnostic | Possible mismatch (FIR bandpass and `[-1, 1]` scaling do not appear to be applied) |
+| **ST-MEM** | 250 Hz × 9s = 2250 (30 patches) → 250 Hz × 2.4s = 600 (8 patches) | Patch ViT with learned fixed-grid PE — potentially length-sensitive | Amplitude appears matched (raw signal in pretraining per §4.1) |
+| **ECGFM-KED** | 100 Hz × 10s = 1000 → 500 Hz × 10s = 5000 | CNN — length-OK, but 5× frequency upsample changes the spectral content seen by the kernels | Possible mismatch (z-score does not appear to be applied; additional spectrum mismatch from upsampling) |
 
-The poor performance of the patch-based transformers (ST-MEM, MERL-ViT) may have suffered disproportionately under truncation because their positional structure was learned at a specific patch count that the benchmark no longer provides. And for the KED, its CNN front-end was trained at 100 Hz, so 5× upsampling shifts its kernels into a different time-resolution regime.
+**On ST-MEM specifically.** Among the FMs evaluated, ST-MEM is the only patch ViT with learned fixed-grid positional embeddings where `run.sh` sets a shorter window than pretraining (8 patches vs. 30). The v2 paper reports (§4.3 and Figure 2) that ST-MEM ranks strong under linear evaluation, weaker under frozen evaluation (attention pooling head), and mixed under fine-tuning. The v2 paper's CKA analysis (§4.5, Figure 4) separately observes that ST-MEM's first transformer block is dissimilar from its mostly-homogeneous mid-section (Blk1–Blk10), and interprets this as *"a possible architectural bottleneck"* — a qualified observation on unfinetuned features that the paper does not explicitly chain to the across-mode performance pattern. A positional-embedding-only explanation would predict the linear probe to also be poor, which is not what is reported; the Blk0 observation is one possibility among several for the across-mode pattern.
 
-**Implication for clinical use:** When applying any FM to your own data, prioritize matching the model's original input specification (Section 2.1) and original preprocessing pipeline (Section 4). Benchmark provide useful framework but the rankings should be interpreted with awareness of which architectures the benchmark's pipeline structurally favors. 
+**On ECG-FM (McKeen et al.).** ECG-FM is one of the eight FMs in the paper (v2 Tables 1–2). In the current public repo (commit `6367295`), however, we did not find dispatch wiring for ECG-FM: `run.sh` lists `ecg_fm` as a model option, but `main_lite_ecg.py` does not appear to contain a dispatch branch for `architecture == "ecg_fm"`, and the wrapper file `ecg_fm_config.py` is committed as fully commented-out code that imports from `fairseq_signals`, which is not in the benchmark's `env.yaml`. The paper authors may have evaluated ECG-FM via an external `fairseq_signals` integration not committed to this repo. Users seeking to reproduce the paper's ECG-FM numbers from the public code will likely need to add a wrapper themselves or work from the original [bowang-lab/ECG-FM](https://github.com/bowang-lab/ECG-FM/) repository directly. Note also that `EcgFmKEDWrapper` in the public code is the **KED** variant (Yu et al. 2024), a different model from ECG-FM.
+
+**What this means for interpreting rankings.** If the public pipeline accurately represents what was run, two structural confounds are worth keeping in mind. First, the unified regime appears to coincide with the pretraining specification of two of the strongest performers (ECG-CPC and ECG-JEPA), so their headline strength may reflect both pretraining quality and a fortunate alignment of test-time input distribution with pretraining distribution. Second, models whose pretraining used filtering or amplitude-specific normalization (HuBERT, MERL, KED, and possibly ECGFounder) appear to be evaluated outside that pretraining distribution; weaker performance in those rankings may reflect a distribution shift rather than only weaker pretraining. ECGFounder remaining strong in this regime is consistent with CNN + BatchNorm absorbing amplitude shift during fine-tuning. None of this contradicts the paper's findings — it is a way of reading them that highlights what an objective ranking of "pretraining quality" cannot directly conclude from this single benchmark.
+
+**Implication for clinical use:** When applying any FM to your own data, prioritize matching each model's original input specification (§2.1) **and** original preprocessing pipeline (§4). A single unified benchmark provides a useful starting point but cannot fully tell you which FM is best for your task if you apply each model's native preprocessing in your own deployment. Treat the published rankings as informative but interpretable in light of how the unified pipeline interacts with each model's pretraining regime.
 
 ---
 
@@ -203,7 +217,7 @@ The poor performance of the patch-based transformers (ST-MEM, MERL-ViT) may have
 
 ### 3.1 Using ecg-fm-benchmarking
 
-The [`ecg-fm-benchmarking`](https://github.com/AI4HealthUOL/ecg-fm-benchmarking) repository provides unified code for 8 foundation models with consistent interfaces for linear probing, frozen evaluation, and fine-tuning.
+The [`ecg-fm-benchmarking`](https://github.com/AI4HealthUOL/ecg-fm-benchmarking) repository provides unified code for foundation models with consistent interfaces for linear probing, frozen evaluation, and fine-tuning.
 
 ```bash
 # Clone the repository
@@ -214,9 +228,21 @@ cd ecg-fm-benchmarking
 conda env create -f env.yaml
 conda activate lightning3
 
-# For ECG-FM specifically (requires separate environment)
+# A second env file (ecg_fm_env.yaml) exists for ECG-FM. Note: the
+# v2 paper reports ECG-FM results, but in the current public clone
+# (commit 6367295) we did not find dispatch wiring for ECG-FM in
+# main_lite_ecg.py, and ecg_fm_config.py is committed as fully
+# commented-out code referencing fairseq_signals (not in env.yaml).
+# Selecting MODEL=ecg_fm appears to fall through the dispatch and
+# raise an error. The paper authors may have used an external
+# integration not committed to the public repo. To reproduce the
+# paper's ECG-FM numbers from public code, you may need to add a
+# wrapper using fairseq_signals or work from the original repository
+# (https://github.com/bowang-lab/ECG-FM/) directly.
 conda env create -f ecg_fm_env.yaml
 ```
+
+> *In the current public clone (commit `6367295`), the architecture dispatch in `main_lite_ecg.py` appears to support `ecg_founder`, `ecg_jepa`, `st_mem`, `merl`, `ecgfm_ked`, `s4`, `net1d`, `cpc`, `hubert_ecg`, `ecg_jepa_scratch`. Note that `EcgFmKEDWrapper` is the **KED** variant (Yu et al. 2024), not ECG-FM (McKeen et al.).*
 
 ### 3.2 Download Pretrained Weights
 
@@ -273,7 +299,7 @@ Each model author designed their preprocessing based on:
 | **ST-MEM** | 250 Hz | - | - | 12 leads |
 | **MERL** | 500 Hz | Min-max [0,1] × 1000 | - | 12 leads |
 | **ECGFM-KED** | 100 Hz | Z-score | - | 12 leads |
-| **CPC** | 240 Hz | Z-score (internal) | - | 12 leads |
+| **ECG-CPC** | 240 Hz | Z-score (internal) | - | 12 leads |
 | **HuBERT-ECG** | 500 Hz | [-1, 1] scaling | FIR Bandpass 0.05-47Hz | 12 leads (flattened) |
 | **ECG-FM** | 500 Hz | Z-score (`Standardize()` transform) | - | 12 leads |
 | **DeepECG-SSL** | 250 Hz | Z-score (optional mean/std files) | NeuroKit `ecg_clean` (emrich2023, conditional) | 12 leads |
@@ -334,12 +360,18 @@ def bandpass_filter(ecg, lowcut, highcut, fs, order=4):
 
 ### 4.4 Note on Benchmarking Frameworks
 
-⚠️ **Caution:** Benchmarking frameworks like `ecg-fm-benchmarking` use standardized/minimal preprocessing for consistency across models. While this enables fair comparison, it may not match the original preprocessing and can potentially diminish individual model performance. 
+⚠️ **Caution:** Benchmarking frameworks apply a unified preprocessing pipeline to enable cross-model comparison; that pipeline may differ from each model's native preprocessing. From reading the public source of [`ecg-fm-benchmarking`](https://github.com/AI4HealthUOL/ecg-fm-benchmarking) at commit `6367295`:
+
+- The runtime transforms in `main_lite.py` appear to consist of an optional `Resample`, an optional dataset-level `Normalize` (gated by `--normalize`, which is not set in `run.sh` as committed), and `ToTensor`. We did not find runtime calls to bandpass/notch filters, model-specific normalization, or NeuroKit `ecg_clean` in the public pipeline. The `get_model_transforms` hook is checked with `hasattr`, but no model wrapper in the public code appears to define it.
+- Memmap-stage preparation (the `prepare_data_*` functions in the prep notebook) reads WFDB, reorders channels to a canonical order, and resamples to the dataset's target rate. "Filter" in those functions refers to label filtering (rare-class dropping), not signal filtering.
+- If this reading is right, every FM as run from the public repo sees raw amplitude in physical units (mV), and none of the model-specific preprocessing listed in §4.1 is applied at runtime. The paper authors may have used internal versions or environment overrides not committed to the public repo, so this observation describes the public code rather than the experimental conditions used for the published numbers.
+- The unified regime as observed in the public code coincides with the pretraining specification of ECG-CPC (config: `normalize: false`) and with ECG-JEPA's reported preprocessing. For other FMs there appears to be a pretraining-vs-test distribution shift along the amplitude (and for KED, spectrum) axis. See §2.3 for how this may interact with rankings.
 
 **For best results in your own application:**
 - Use the original repository's preprocessing code when possible
 - Consult the original paper's methods section
 - Test both original and standardized preprocessing if unsure
+- If you must use a unified pipeline for cross-model comparison, consider adding back filtering/normalization to match each model's native distribution where feasible — and report which models had their original preprocessing applied vs. dropped
 
 ---
 
@@ -363,7 +395,7 @@ The table below shows the **standard/final layer** extraction points. However, *
 | **ST-MEM** | Transformer block 11 (final) | Mean over patches | (batch, 768) |
 | **MERL** | After `layer4` (final) | Global Average Pooling | (batch, 512) |
 | **ECGFM-KED** | Backbone + projection | Mean over time | (batch, 768) |
-| **CPC** | S4 encoder output (final) | Mean over time | (batch, 512) |
+| **ECG-CPC** | S4 encoder output (final) | Mean over time | (batch, 512) |
 | **HuBERT-ECG** | `last_hidden_state` (final) | Mean over time | (batch, 768) |
 | **ECG-FM** | `encoder_out` (transformer final) | Masked mean: `x.sum(dim=1) / (x != 0).sum(dim=1)` | (batch, 768) |
 | **DeepECG-SSL** | `encoder_out` (ECGTransformerClassifier) | Masked mean: `x.sum(dim=1) / (x != 0).sum(dim=1)` | (batch, 768) |
